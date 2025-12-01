@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: canary-demo
+  namespace: canary-demo
+  labels:
+    app: canary-demo
+spec:
+  selector:
+    app: canary-demo
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8000
+

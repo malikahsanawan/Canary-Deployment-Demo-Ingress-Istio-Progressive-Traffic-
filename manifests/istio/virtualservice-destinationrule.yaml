@@ -1,0 +1,39 @@
+apiVersion: networking.istio.io/v1beta1
+kind: DestinationRule
+metadata:
+  name: canary-demo
+  namespace: canary-demo
+spec:
+  host: canary-demo.canary-demo.svc.cluster.local
+  trafficPolicy:
+    loadBalancer:
+      simple: ROUND_ROBIN
+  subsets:
+    - name: v1
+      labels:
+        version: v1
+    - name: v2
+      labels:
+        version: v2
+---
+apiVersion: networking.istio.io/v1beta1
+kind: VirtualService
+metadata:
+  name: canary-demo
+  namespace: canary-demo
+spec:
+  hosts:
+    - canary.demo.local
+  gateways:
+    - canary-demo-gw
+  http:
+    - route:
+        - destination:
+            host: canary-demo.canary-demo.svc.cluster.local
+            subset: v1
+          weight: 90
+        - destination:
+            host: canary-demo.canary-demo.svc.cluster.local
+            subset: v2
+          weight: 10
+
